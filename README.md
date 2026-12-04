@@ -15,14 +15,31 @@ En ligne : https://france-surf-cams.pages.dev, protégé par mot de passe. En lo
 - **Changer le mot de passe** (par exemple pour retirer l'accès à quelqu'un) : modifie `SITE_PASSWORD`, puis Deployments → dernier déploiement → *Retry deployment*. Tout le monde est déconnecté et doit saisir le nouveau.
 - Le lien « Se déconnecter » en bas de page supprime la connexion sur l'appareil.
 
+### La page
+
+- **Meilleurs spots** (en haut) : les 6 spots de surf les mieux notés aujourd'hui, demain ou ce week-end, avec l'heure du meilleur créneau en journée. Cliquer sur un spot y amène.
+- **Un bloc par ville** : sous le nom, une frise sur 7 jours (6h, 9h, 12h, 15h, 18h) avec la note sur 5, la houle (hauteur, période, direction), le vent, les rafales et la marée (courbe, heures de pleine et basse mer, coefficient). Les heures de nuit sont assombries, les heures passées estompées.
+- **Couleur du vent** selon sa direction par rapport à la plage : vert = glassy (moins de 5 km/h) ou offshore, vert clair = side-off, jaune = side-shore, orange = side-on, rouge = onshore. Plus le chiffre est gras, plus le vent est fort (paliers à 10, 20 et 30 km/h).
+- Sous la frise : les caméras vidéo (LIVE d'abord, puis REPLAY), les **photos panoramiques** dans un menu déroulant, et la liste des caméras **en maintenance ou sans lecteur**.
 - **Zones** : les pastilles en haut. La dernière zone choisie est mémorisée.
 - **Recherche** : tape un spot (« hossegor », « lacanau »…), les accents sont ignorés.
-- **★** : ajoute aux favoris (pastille « ★ Favoris »).
+- **★** : ajoute la ville aux favoris (pastille « ★ Favoris »).
 - **Lancer visibles** : lance toutes les vidéos de la zone affichée.
 - **Auto** : lance automatiquement les vidéos qui apparaissent à l'écran.
 - Les vidéos hors écran, ou quand l'onglet passe en arrière-plan, sont coupées pour économiser batterie et data.
 
-Badges : **LIVE** = direct, **REPLAY** = dernière séquence enregistrée, **PHOTO 360°** = panorama photo (s'ouvre sur Viewsurf), **LIEN** = caméra sans lecteur intégrable (s'ouvre sur la source).
+Badges : **LIVE** = direct, **REPLAY** = dernière séquence enregistrée.
+
+### Prévisions et note
+
+Données [Open-Meteo](https://open-meteo.com/) (licence CC BY 4.0, gratuites, sans clé), chargées par le navigateur et gardées 3 h sur l'appareil (bouton « Actualiser » pour forcer) :
+
+- houle et marée : modèle marin Open-Meteo ;
+- vent et rafales : modèle Météo-France (AROME/ARPEGE).
+
+La **note sur 5** part de la hauteur de houle (idéal 1,5 à 2,5 m) corrigée par la période (moins de 7 s = mer du vent, 12 s et plus = bonne houle), puis par le vent : sans effet sous 5 km/h, onshore pénalisant dès 10 km/h et très pénalisant au-delà de 18 km/h, offshore bon jusqu'à 25 km/h puis trop fort au-delà de 35 km/h. Réglages dans `lib/surf.js`.
+
+Le **coefficient de marée** est calculé à Brest (amplitude × 100 / 6,1 m), corrigé de +4,1 % pour coller aux coefficients officiels du SHOM (écart d'environ 1 point). Il est masqué en Méditerranée et à La Réunion. Les **heures de marée** viennent d'un modèle global : compter ±1 h, ne pas s'en servir pour la navigation.
 
 ### Sur le téléphone
 
@@ -46,5 +63,8 @@ Le script refuse d'écraser `cams.js` s'il trouve beaucoup moins de caméras que
 - Une nouvelle ville d'Aquitaine que le script ne sait pas classer : l'ajouter dans `AQUITAINE_TOWNS`.
 - Une caméra hors littoral à écarter : l'ajouter dans `EXCLUDE`.
 - Une caméra intégrée ailleurs avec le lecteur `pv.viewsurf.com` : l'ajouter dans `EXTRA`.
+- **Orientation d'une plage** (direction vers le large, en degrés : 270 = ouest) : `FACING`. Sans valeur, celle de la zone (`ZONE_FACING`) s'applique. C'est elle qui décide si le vent est offshore ou onshore.
+- **Position d'une ville** (là où sont pris le vent et la houle) : `COORD_OVERRIDES`. Sinon le script cherche la ville avec le géocodage Open-Meteo.
+- Une ville sur un lac, un étang ou un estuaire, à ne pas classer parmi les meilleurs spots : `NOT_SURF`.
 
 L'icône se régénère avec `node scripts/make-icons.mjs`.
