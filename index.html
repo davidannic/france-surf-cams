@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b14">
+<meta name="theme-color" content="#0a1114">
 <title>France Surf Cams</title>
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -14,11 +14,14 @@
 <meta name="apple-mobile-web-app-title" content="Surf Cams">
 <style>
 :root{
-  --bg:#070b14; --panel:#0e1524; --card:#0b1220; --line:#1c2638; --line-2:#2a3850;
-  --text:#e7edf7; --muted:#8392aa; --accent:#38bdf8; --accent-ink:#04121d; --live:#ef4444; --fav:#facc15;
-  /* wind: green = glassy/offshore, red = onshore */
-  --w-glassy:#22c55e; --w-offshore:#16a34a; --w-cross-off:#84cc16; --w-cross:#eab308; --w-cross-on:#f97316; --w-onshore:#ef4444;
-  --tide:#38bdf8; --night:#060912;
+  /* "Abysse": blue-green ink, sea-green accent */
+  --bg:#0a1114; --panel:#0f191d; --card:#0c1518; --line:#17252b; --line-2:#1f3239;
+  --text:#dbe7e9; --muted:#7891a0; --accent:#2dd4bf; --accent-ink:#032a25; --accent-soft:rgba(45,212,191,.14);
+  --live:#f2645a; --fav:#e5c75a;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  /* wind: sea green = glassy/offshore, coral = onshore */
+  --w-glassy:#5eead4; --w-offshore:#2dd4bf; --w-cross-off:#7dd87a; --w-cross:#e5c75a; --w-cross-on:#f2994a; --w-onshore:#f2645a;
+  --tide:#5fb4c9; --tide-fill:rgba(95,180,201,.16); --night:#071013;
   --col:46px;
 }
 *{box-sizing:border-box}
@@ -29,15 +32,16 @@ button,input,select{font:inherit;color:inherit}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.num{font-variant-numeric:tabular-nums}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 
 /* ── header ── */
-header{position:sticky;top:0;z-index:10;background:rgba(7,11,20,.95);backdrop-filter:blur(8px);
+header{position:sticky;top:0;z-index:10;background:rgba(10,17,20,.92);backdrop-filter:blur(8px);
   border-bottom:1px solid var(--line);
   padding:max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left))}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{margin-right:auto;min-width:0}
-.brand h1{margin:0;font-size:20px;color:var(--accent);letter-spacing:.2px}
+.brand h1{margin:0;font-size:17px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+.brand h1 span{color:var(--accent)}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .actions{display:flex;gap:8px;flex:1 1 360px;justify-content:flex-end;min-width:0}
 #q{flex:1 1 200px;min-width:0;max-width:280px;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;
@@ -47,7 +51,7 @@ header{position:sticky;top:0;z-index:10;background:rgba(7,11,20,.95);backdrop-fi
 .btn:hover{border-color:var(--accent)}
 .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700;
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 16px;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 16px;box-shadow:0 0 0 3px var(--accent-soft)}
 .btn.primary:hover{filter:brightness(1.08)}
 .btn.primary svg{width:14px;height:14px;fill:currentColor}
 .btn:disabled{opacity:.4;cursor:default;box-shadow:none}
@@ -85,7 +89,7 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .spot .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spot .sc{font-weight:700;color:var(--accent)}
 .spot .dt{grid-column:2 / 4;font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.wchip{display:inline-block;border-radius:5px;padding:0 5px;color:#05110a}
+.wchip{display:inline-block;border-radius:4px;padding:0 5px;color:#04201c;font-family:var(--mono);font-size:11px}
 #bestScope{background:var(--card);border:1px solid var(--line-2);border-radius:999px;padding:5px 10px;max-width:100%;cursor:pointer}
 #bestScope option,#bestScope optgroup{background:var(--panel)}
 .spot .km{color:var(--text)}
@@ -108,8 +112,8 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 
 /* timeline */
 .tl-wrap{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scrollbar-width:thin}
-.tl{display:grid;grid-auto-flow:column;grid-auto-columns:var(--col);font-size:12px;position:relative;width:max-content}
-.tl .lab{position:sticky;left:0;z-index:2;background:var(--card);color:var(--muted);font-size:11px;padding:0 6px;
+.tl{display:grid;grid-auto-flow:column;grid-auto-columns:var(--col);font-size:12px;font-family:var(--mono);letter-spacing:-.3px;position:relative;width:max-content}
+.tl .lab{position:sticky;left:0;z-index:2;background:var(--card);color:var(--muted);font-size:11px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:0 6px;
   display:flex;align-items:center;width:72px;border-right:1px solid var(--line)}
 .tl .c{display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.1;text-align:center;border-left:1px solid transparent}
 .tl .c.d0{border-left-color:var(--line-2)}
@@ -120,10 +124,10 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .tl .dayh{justify-content:flex-start;align-items:flex-start;padding:4px 6px;border-left:1px solid var(--line-2);font-size:11px;color:var(--muted);gap:1px}
 .tl .dayh b{color:var(--text);font-size:12px}
 .tl .dayh .tides{white-space:nowrap}
-.tl .r{font-weight:700;border-radius:6px;margin:2px;width:calc(100% - 4px);height:22px;justify-content:center;color:#04121d}
+.tl .r{font-weight:700;border-radius:6px;margin:2px;width:calc(100% - 4px);height:22px;justify-content:center;color:#04201c}
 .tl .wv b{font-size:13px}
 .tl .arr{display:inline-block;font-size:11px;line-height:1}
-.tl .wind{border-radius:6px;margin:2px;width:calc(100% - 4px);height:30px;color:#05110a}
+.tl .wind{border-radius:6px;margin:2px;width:calc(100% - 4px);height:30px;color:#04201c}
 .tl .gust{font-size:10px;color:var(--muted)}
 .tl svg{display:block}
 .w-glassy{background:var(--w-glassy)} .w-offshore{background:var(--w-offshore)} .w-cross-off{background:var(--w-cross-off)}
@@ -136,8 +140,8 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .media{position:relative;aspect-ratio:16/9;max-width:100%;background:#000;cursor:pointer}
 .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  color:var(--muted);font-size:13px;text-align:center;padding:12px;background:radial-gradient(ellipse at center,#0f1a2e 0%,#05080f 75%)}
-.play{width:46px;height:46px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;background:rgba(56,189,248,.12)}
+  color:var(--muted);font-size:13px;text-align:center;padding:12px;background:radial-gradient(ellipse at center,#10201f 0%,#060c0e 75%)}
+.play{width:46px;height:46px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;background:var(--accent-soft)}
 .play svg{width:20px;height:20px;fill:var(--accent);margin-left:3px}
 .spin{width:28px;height:28px;border:3px solid var(--line-2);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -184,7 +188,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
 <header>
   <div class="top">
     <div class="brand">
-      <h1>France Surf Cams</h1>
+      <h1>France <span>Surf</span> Cams</h1>
       <p id="sub">Webcams et conditions surf</p>
     </div>
     <div class="actions">

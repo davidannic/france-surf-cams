@@ -9,10 +9,10 @@ import zlib from "node:zlib";
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "icons");
 const SIZES = [180, 192, 512];
 
-const BG = [7, 11, 20];
-const SUN = [250, 204, 21];
-const WAVE1 = [56, 189, 248];
-const WAVE2 = [14, 116, 144];
+const BG = [10, 17, 20];
+const SUN = [229, 199, 90];
+const WAVE1 = [45, 212, 191];
+const WAVE2 = [15, 118, 110];
 
 // Shapes in unit coordinates (0..1), y pointing down.
 const sun = { x: 0.64, y: 0.36, r: 0.15 };
