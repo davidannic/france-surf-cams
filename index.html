@@ -22,6 +22,7 @@
   --col:46px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
@@ -45,11 +46,24 @@ header{position:sticky;top:0;z-index:10;background:rgba(7,11,20,.95);backdrop-fi
 .btn{background:var(--panel);border:1px solid var(--line-2);border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--accent)}
 .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 16px;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.primary svg{width:14px;height:14px;fill:currentColor}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
 nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:thin}
 .pill{flex:none;background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;cursor:pointer}
 .pill:hover{border-color:var(--accent)}
 .pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .pill small{opacity:.65;margin-left:4px}
+.pill.map{border-color:var(--accent)}
+
+/* ── wind maps ── */
+#maps{display:flex;flex-direction:column;gap:10px}
+.map-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.map-bar .tabs{flex-wrap:wrap}
+.map-frame{width:100%;height:min(72vh,680px);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:#000}
+.map-frame iframe{width:100%;height:100%;border:0;display:block}
 
 main{padding:16px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));display:flex;flex-direction:column;gap:20px}
 h2{margin:0;font-size:18px;text-wrap:balance}
@@ -82,6 +96,10 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .town-head .zone{color:var(--muted);font-size:12px;font-weight:400;margin-left:6px}
 .today{font-size:12px;color:var(--muted);white-space:nowrap}
 .today b{color:var(--accent);font-size:14px}
+.today .wx{margin-right:10px;color:var(--text);font-size:13px}
+.wx{white-space:nowrap}
+.tl .dayline{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.tl .dayline .wx{font-size:11px;color:var(--text)}
 .favt{width:32px;height:32px;border-radius:8px;border:1px solid var(--line-2);background:transparent;cursor:pointer;display:grid;place-items:center;flex:none}
 .favt.on{color:var(--fav);border-color:var(--fav)}
 
@@ -138,6 +156,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:10px}
 summary{cursor:pointer;padding:8px 12px;font-size:13px;list-style-position:inside}
 details ul{margin:0;padding:0 12px 10px 30px;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .maint{font-size:12px;color:var(--muted);padding:0 2px}
+.links{font-size:12px;color:var(--muted);padding:0 2px;display:flex;gap:4px 12px;flex-wrap:wrap}
 .maint b{color:var(--w-cross-on);font-weight:600}
 
 #maintAll{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -167,7 +186,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
     </div>
     <div class="actions">
       <input id="q" type="search" placeholder="Chercher un spot…" autocomplete="off" aria-label="Chercher un spot">
-      <button class="btn" id="playVisible" title="Lancer toutes les vidéos affichées">Lancer visibles</button>
+      <button class="btn primary" id="playVisible" title="Lancer toutes les vidéos affichées"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Lancer les vidéos</button>
       <button class="btn" id="autoBtn" title="Lancer automatiquement les vidéos à l'écran">Auto off</button>
     </div>
   </div>
@@ -188,6 +207,25 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
     <div id="bestStatus">Chargement des prévisions…</div>
   </section>
 
+  <section id="maps" hidden aria-label="Cartes de vent et de houle">
+    <div class="map-bar">
+      <div class="tabs" id="mapLayer">
+        <button class="tab on" data-layer="wind">Vent</button>
+        <button class="tab" data-layer="gust">Rafales</button>
+        <button class="tab" data-layer="waves">Houle</button>
+      </div>
+      <div class="tabs" id="mapArea">
+        <button class="tab on" data-area="46.4,-1.5,5">France</button>
+        <button class="tab" data-area="44.3,-1.6,7">Sud-Ouest</button>
+        <button class="tab" data-area="47.6,-3.6,7">Bretagne</button>
+        <button class="tab" data-area="49.9,0.2,7">Manche</button>
+        <button class="tab" data-area="43.0,4.6,7">Méditerranée</button>
+      </div>
+    </div>
+    <div class="map-frame"><iframe id="mapFrame" title="Carte Windy" loading="lazy" allowfullscreen></iframe></div>
+    <div class="small muted">Carte <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a> : modèle AROME (Météo-France) pour le vent et les rafales, ECMWF pour la houle. Le curseur en bas fait défiler les heures.</div>
+  </section>
+
   <section id="towns" aria-label="Spots"></section>
   <div id="empty" hidden>Aucun spot ici. Ajoute des favoris avec ★, ou change de zone.</div>
   <section id="maintAll" hidden aria-labelledby="maintTitle">
@@ -198,7 +236,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
 
 <footer>
   Vidéos : <a href="https://www.viewsurf.com/univers/surf" target="_blank" rel="noopener noreferrer">Viewsurf</a>
+  (et <a href="https://www.gosurf.fr/" target="_blank" rel="noopener noreferrer">GoSurf</a>)
   et <a href="https://www.biarritz.fr/" target="_blank" rel="noopener noreferrer">ville de Biarritz</a>.
+  Cartes : <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy</a>.
   Prévisions houle, vent et marée : <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
   (modèles Météo-France, ECMWF, DWD ; CC BY 4.0).<br>
   Marées calculées par un modèle océanique : heures à ±1 h, ne pas utiliser pour la navigation.

@@ -2,7 +2,7 @@
 
 Les webcams surf et plage de toutes les côtes françaises sur une seule page, triées par zone : Pays Basque, Landes, Gironde, Charentes, Pays de la Loire, Bretagne, Normandie, Hauts-de-France, Languedoc, Côte d'Azur et La Réunion.
 
-Sources : [Viewsurf](https://www.viewsurf.com/univers/surf) (rubriques surf et plage, caméras côtières uniquement) et les caméras de la [ville de Biarritz](https://www.biarritz.fr/).
+Sources : [Viewsurf](https://www.viewsurf.com/univers/surf) (rubriques surf et plage, caméras côtières uniquement), [GoSurf](https://www.gosurf.fr/) (même groupe et même lecteur que Viewsurf) et les caméras de la [ville de Biarritz](https://www.biarritz.fr/).
 
 ## Utilisation
 
@@ -18,13 +18,16 @@ En ligne : https://france-surf-cams.pages.dev, protégé par mot de passe. En lo
 ### La page
 
 - **Meilleurs spots** (en haut) : les 6 spots de surf les mieux notés aujourd'hui, demain ou ce week-end, avec l'heure du meilleur créneau en journée. Cliquer sur un spot y amène.
+- **Météo du jour** à côté du nom de chaque ville (symbole, température de l'air mini / maxi), et pour chaque jour dans la frise.
 - **Un bloc par ville** : sous le nom, une frise sur 7 jours (6h, 9h, 12h, 15h, 18h) avec la note sur 5, la houle (hauteur, période, direction), le vent, les rafales et la marée (courbe, heures de pleine et basse mer, coefficient). Les heures de nuit sont assombries, les heures passées estompées.
 - **Couleur du vent** selon sa direction par rapport à la plage : vert = glassy (moins de 5 km/h) ou offshore, vert clair = side-off, jaune = side-shore, orange = side-on, rouge = onshore. Plus le chiffre est gras, plus le vent est fort (paliers à 10, 20 et 30 km/h).
 - Sous la frise : les caméras vidéo (LIVE d'abord, puis REPLAY), les **photos panoramiques** dans un menu déroulant, et la liste des caméras **en maintenance ou sans lecteur**.
+- Sous les caméras, des liens vers la page **surf-forecast** du spot et la recherche **Surfline**, pour comparer avec leurs notes.
 - **Zones** : les pastilles en haut. La dernière zone choisie est mémorisée.
+- **🗺 Cartes vent** (deuxième pastille) : carte animée [Windy](https://www.windy.com/) du vent, des rafales (modèle AROME de Météo-France) ou de la houle, centrée sur la France ou une côte.
 - **Recherche** : tape un spot (« hossegor », « lacanau »…), les accents sont ignorés.
 - **★** : ajoute la ville aux favoris (pastille « ★ Favoris »).
-- **Lancer visibles** : lance toutes les vidéos de la zone affichée.
+- **Lancer les vidéos** : lance toutes les vidéos de la zone affichée.
 - **Auto** : lance automatiquement les vidéos qui apparaissent à l'écran.
 - Les vidéos hors écran, ou quand l'onglet passe en arrière-plan, sont coupées pour économiser batterie et data.
 
@@ -35,7 +38,7 @@ Badges : **LIVE** = direct, **REPLAY** = dernière séquence enregistrée.
 Données [Open-Meteo](https://open-meteo.com/) (licence CC BY 4.0, gratuites, sans clé), chargées par le navigateur et gardées 3 h sur l'appareil (bouton « Actualiser » pour forcer) :
 
 - houle et marée : modèle marin Open-Meteo ;
-- vent et rafales : modèle Météo-France (AROME/ARPEGE).
+- vent, rafales, température et ciel : modèle Météo-France (AROME/ARPEGE) sur les 4 premiers jours, puis le modèle par défaut d'Open-Meteo (ECMWF, DWD…) au-delà.
 
 La **note sur 5** part de la hauteur de houle (idéal 1,5 à 2,5 m) corrigée par la période (moins de 7 s = mer du vent, 12 s et plus = bonne houle), puis par le vent : sans effet sous 5 km/h, onshore pénalisant dès 10 km/h et très pénalisant au-delà de 18 km/h, offshore bon jusqu'à 25 km/h puis trop fort au-delà de 35 km/h. Réglages dans `lib/surf.js`.
 
@@ -63,6 +66,9 @@ Le script refuse d'écraser `cams.js` s'il trouve beaucoup moins de caméras que
 - Une nouvelle ville d'Aquitaine que le script ne sait pas classer : l'ajouter dans `AQUITAINE_TOWNS`.
 - Une caméra hors littoral à écarter : l'ajouter dans `EXCLUDE`.
 - Une caméra intégrée ailleurs avec le lecteur `pv.viewsurf.com` : l'ajouter dans `EXTRA`.
+- **Caméras GoSurf** : table `GOSURF` (numéro de la caméra dans l'adresse gosurf.fr → ville, nom de la vue, caméras Viewsurf qu'elle remplace). Une ville nouvelle a besoin de sa zone dans `TOWN_ZONE`.
+- Le lien **surf-forecast** de chaque ville : table `SURF_FORECAST` en haut de `lib/app.js` (nom de la page du spot sur surf-forecast.com).
+- **Retirer** une ville entière : `DROP_TOWNS` ; une seule caméra : `DROP_VIEWS` (« Ville|Vue »).
 - **Orientation d'une plage** (direction vers le large, en degrés : 270 = ouest) : `FACING`. Sans valeur, celle de la zone (`ZONE_FACING`) s'applique. C'est elle qui décide si le vent est offshore ou onshore.
 - **Position d'une ville** (là où sont pris le vent et la houle) : `COORD_OVERRIDES`. Sinon le script cherche la ville avec le géocodage Open-Meteo.
 - Une ville sur un lac, un étang ou un estuaire, à ne pas classer parmi les meilleurs spots : `NOT_SURF`.

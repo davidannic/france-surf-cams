@@ -59,6 +59,72 @@ const EXTRA = [
   ["Côte des Basques", "pv2052", "https://pv.viewsurf.com/2052/Biarritz-Cote-des-basques", "https://www.biarritz.fr/les-webcams/cote-des-basques-panoramique"],
 ].map(([v, id, pv, page]) => ({ n: `Biarritz ${v}`, town: "Biarritz", v, sec: "surf", z: "Pays Basque", id, t: "live", pv, page }));
 
+// GoSurf (same group as Viewsurf, same player). Key: GoSurf camera id (gosurf.fr/webcam/fr/<id>/…).
+// Value: [town, view, Viewsurf ids this camera replaces]. The ids replaced are the same spot filmed
+// by the same camera, published by Viewsurf as a replay under a vaguer name.
+const GOSURF_ORIGIN = "https://www.gosurf.fr";
+const GOSURF = {
+  13: ["Bidart", "Parlementia"], 147: ["Bidart", "Plage du Centre"],
+  7: ["Biarritz", "Côte des Basques"], 39: ["Biarritz", "Grande Plage vue du phare"],
+  6: ["Anglet", "Plage du VVF"], 149: ["Anglet", "Plage du Club"], 153: ["Anglet", "Plage de Marinella"],
+  152: ["Anglet", "Plage des Sables d'Or"], 58: ["Anglet", "Madrague - Océan Dunes"],
+  40: ["Anglet", "Plage des Cavaliers", [18168]], 150: ["Anglet", "Plage de la Barre"],
+  69: ["Ciboure", "Plage de la Bougie"],
+  11: ["Saint-Jean-de-Luz", "Sainte-Barbe et la baie"],
+  75: ["Hendaye", "Hondarribia"], 8: ["Hendaye", "Plage du Casino et des Jumeaux"], 63: ["Hendaye", "Plage d'Ondarraitz"],
+  19: ["Capbreton", "Plage du Prévent"], 83: ["Capbreton", "Santosha - La Piste"],
+  183: ["Mimizan", "Plage Nord"], 184: ["Mimizan", "Plage Centrale"], 185: ["Mimizan", "Plage Sud", [731]],
+  163: ["Contis", "Plage centrale", [17346]],
+  190: ["Ondres", "Plage centrale", [5892]],
+  21: ["Soorts-Hossegor", "La Centrale"], 170: ["Soorts-Hossegor", "La Nord"],
+  79: ["Seignosse", "Bourdaines - Estagnots"], 49: ["Seignosse", "Plage du Penon", [14378]],
+  85: ["Vieux-Boucau-les-Bains", "Plage de Vieux-Boucau"],
+  186: ["Moliets-et-Maa", "Plage Nord"], 187: ["Moliets-et-Maa", "Plage Centrale"], 188: ["Moliets-et-Maa", "Plage Sud"],
+  56: ["Biscarrosse", "Plage de la Centrale"],
+  174: ["La Teste-de-Buch", "Plage Nord"], 175: ["La Teste-de-Buch", "Plage Sud"],
+  9: ["Lacanau", "Lacanau Océan"],
+  57: ["Vendays-Montalivet", "Plage centrale"],
+  80: ["Soulac-sur-Mer", "Plage centrale", [15744]],
+  16: ["Royan", "Grande Conche"], 17: ["Royan", "Pontaillac"],
+  145: ["Saint-Palais-sur-Mer", "Plage de la Grande Côte"],
+  72: ["La Tremblade", "Côte Sauvage"],
+  176: ["Les Sables-d'Olonne", "Plage de Tanchet", [4515]], 177: ["Les Sables-d'Olonne", "Baie des Sables", [4511]],
+  27: ["Les Sables-d'Olonne", "Spot de la Baie"], 179: ["Les Sables-d'Olonne", "Panoramique vidéo", [4509]],
+  178: ["Les Sables-d'Olonne", "Zone surf", [4517]],
+  146: ["Bretignolles-sur-Mer", "Plage de la Sauzaie"],
+  192: ["Saint-Gilles-Croix-de-Vie", "Grande Plage", [4733]],
+  66: ["Saint-Brevin-les-Pins", "Plage de l'Océan"],
+  193: ["Saint-Philibert", "Base nautique"],
+  151: ["Quiberon", "Plage de l'Isthme"],
+  155: ["Bénodet", "Grande Plage"],
+  249: ["Pouldreuzic", "La plage"], 250: ["Pouldreuzic", "Plage de Penhors"],
+  164: ["Crozon-Morgat", "Plage de Morgat", [13732]],
+  148: ["Saint-Malo", "Plage de la Hoguette"],
+  172: ["Les Pieux", "Sciotot"], 67: ["Siouville-Hague", "Plage de Siouville"],
+  248: ["La-Hague", "Plage de Vauville"], 171: ["La-Hague", "Nacqueville"],
+  251: ["Maupertus-sur-Mer", "Anse du Brick", [18672]],
+  65: ["Le Havre", "Plage du Havre"], 59: ["Pourville", "Plage de Pourville"],
+  182: ["Merlimont", "Plage centrale"], 189: ["Neufchâtel-Hardelot", "Plage d'Hardelot"],
+  167: ["Dunkerque", "Plage de Malo"], 165: ["Dunkerque", "Base de la Licorne"],
+  168: ["Zuydcoote", "Plage de Zuydcoote"], 166: ["Bray-Dunes", "Plage de Bray-Dunes"],
+  157: ["Canet-en-Roussillon", "Plage Nord"], 156: ["Canet-en-Roussillon", "Panoramique vidéo"],
+  160: ["Canet-en-Roussillon", "Zone kitesurf", [11046]],
+  180: ["Leucate", "Plage", [17042]],
+  162: ["Agde", "Cap d'Agde"],
+  76: ["Palavas-les-Flots", "Rive droite", [18402]], 77: ["Palavas-les-Flots", "Rive gauche"],
+};
+// Zone of towns that only GoSurf films.
+const TOWN_ZONE = {
+  "Bidart": "Pays Basque", "Ciboure": "Pays Basque", "Vieux-Boucau-les-Bains": "Landes",
+  "Quiberon": "Bretagne", "Saint-Malo": "Bretagne", "Merlimont": "Hauts-de-France",
+};
+
+// Left out on purpose: lakes, bays and harbours with no surf interest.
+const DROP_TOWNS = new Set([
+  "Sanguinet", "Arcachon", "Andernos-les-Bains", "Les Mathes", "L'Île-d'Yeu", "Pont-l'Abbé", "Saint-Brieuc",
+]);
+const DROP_VIEWS = new Set(["Capbreton|Quai", "Capbreton|Entrée du port", "Royan|Port"]);
+
 // Each zone's expected region in the geocoder, to pick the right town among homonyms.
 const ZONE_GEO = {
   "Pays Basque": ["FR", "Nouvelle-Aquitaine"], "Landes": ["FR", "Nouvelle-Aquitaine"],
@@ -80,6 +146,8 @@ const COORD_OVERRIDES = {
   "Moliets-et-Maa": [43.850, -1.390], "Seignosse": [43.690, -1.440], "Soorts-Hossegor": [43.665, -1.440],
   "Capbreton": [43.640, -1.450], "Ondres": [43.570, -1.490], "Pouldreuzic": [47.940, -4.400],
   "Penmarch": [47.810, -4.370],
+  "Bidart": [43.440, -1.595], "Ciboure": [43.390, -1.680], "Vieux-Boucau-les-Bains": [43.790, -1.410],
+  "Quiberon": [47.540, -3.135], "Saint-Malo": [48.655, -2.005], "Merlimont": [50.460, 1.575],
 };
 
 // Direction the main beach faces (towards the open sea), in degrees. Wind blowing from the
@@ -91,7 +159,8 @@ const ZONE_FACING = {
 };
 const FACING = {
   // Pays Basque
-  "Anglet": 290, "Biarritz": 290, "Hendaye": 330, "Saint-Jean-de-Luz": 330,
+  "Anglet": 290, "Biarritz": 290, "Bidart": 300, "Ciboure": 330, "Hendaye": 330, "Saint-Jean-de-Luz": 330,
+  "Vieux-Boucau-les-Bains": 270, "Merlimont": 270, "Quiberon": 240, "Saint-Malo": 330,
   // Landes, Gironde, Charentes
   "Capbreton": 265, "Soulac-sur-Mer": 285, "La Tremblade": 260, "Les Mathes": 260, "Royan": 200,
   "Saint-Palais-sur-Mer": 220, "Vaux-sur-Mer": 210, "Meschers-sur-Gironde": 200,
@@ -137,7 +206,6 @@ const NOT_SURF = new Set([
   "Meschers-sur-Gironde",  // Gironde estuary
   "Châtelaillon-Plage",    // sheltered bay
   "Saint-Philibert",       // rivière de Crac'h
-  "Saint-Brevin-les-Pins", // Loire estuary
 ]);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -253,6 +321,46 @@ async function listPages() {
   return pages;
 }
 
+// GoSurf pages carry the same player id as Viewsurf: <div … data-type="live" data-src="<uuid>">.
+// A camera already listed from Viewsurf with the same id gets GoSurf's (more precise) name.
+async function addGoSurf(cams) {
+  const prev = (await previousData()).cams;
+  const zoneOf = (town) => TOWN_ZONE[town] || (cams.find((c) => c.town === town) || {}).z;
+  // Pages need a name after the id (/webcam/fr/13/Bidart-Guethary-Parlementia): read them from the home page.
+  const paths = {};
+  try {
+    for (const [, p, id] of (await get(GOSURF_ORIGIN + "/")).matchAll(/href="(\/webcam\/fr\/(\d+)\/[^"]+)"/g)) paths[id] = p;
+  } catch (e) { console.warn(`  GoSurf home page failed (${e.message})`); }
+  for (const [gid, [town, view, replaces = []]] of Object.entries(GOSURF)) {
+    const page = GOSURF_ORIGIN + (paths[gid] || `/webcam/fr/${gid}/webcam`);
+    const z = zoneOf(town);
+    if (!z) { console.warn(`  GoSurf ${gid}: no zone for ${town} — add it to TOWN_ZONE`); continue; }
+    const base = { n: `${town} ${view}`, town, v: view, sec: "surf", z };
+    let cam;
+    try {
+      const html = await get(page);
+      const m = html.match(/data-type="([a-z]*)"\s*data-src="([0-9a-f-]{30,})"/);
+      cam = m ? { ...base, id: "gs" + gid, uuid: m[2], t: m[1] || "live", page }
+        : { ...base, id: "gs" + gid, t: "link", page }; // GoSurf shows "maintenance"
+    } catch (e) {
+      cam = prev.find((c) => c.id === "gs" + gid);
+      console.warn(`  GoSurf ${gid} failed (${e.message})${cam ? ", keeping the previous entry" : ""}`);
+      if (!cam) continue;
+    }
+    await sleep(DELAY_MS);
+    const same = cam.uuid && cams.find((c) => c.uuid === cam.uuid);
+    if (same) Object.assign(same, base);
+    else cams.push(cam);
+    if (cam.uuid) {
+      for (const id of replaces) {
+        const i = cams.findIndex((c) => c.id === id && c !== same);
+        if (i >= 0) cams.splice(i, 1);
+      }
+    }
+    console.log(`  ${cam.uuid ? (same ? "same " : "ok   ") : "maint"} GoSurf ${z.padEnd(16)} ${town} ${view}`);
+  }
+}
+
 async function main() {
   const pages = await listPages();
   console.log(`${pages.length} coastal cameras listed`);
@@ -291,6 +399,10 @@ async function main() {
     await sleep(DELAY_MS);
   }
   cams.push(...EXTRA);
+  await addGoSurf(cams);
+  for (let i = cams.length - 1; i >= 0; i--) {
+    if (DROP_TOWNS.has(cams[i].town) || DROP_VIEWS.has(cams[i].town + "|" + cams[i].v)) cams.splice(i, 1);
+  }
 
   const before = await previousCount();
   if (before && cams.length < before * MIN_KEEP_RATIO) {
