@@ -86,6 +86,9 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .spot .sc{font-weight:700;color:var(--accent)}
 .spot .dt{grid-column:2 / 4;font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wchip{display:inline-block;border-radius:5px;padding:0 5px;color:#05110a}
+#bestScope{background:var(--card);border:1px solid var(--line-2);border-radius:999px;padding:5px 10px;max-width:100%;cursor:pointer}
+#bestScope option,#bestScope optgroup{background:var(--panel)}
+.spot .km{color:var(--text)}
 #bestStatus{font-size:12px;color:var(--muted)}
 
 /* ── towns ── */
@@ -197,6 +200,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
   <section id="best" aria-labelledby="bestTitle">
     <div class="best-head">
       <h2 id="bestTitle">Meilleurs spots</h2>
+      <select id="bestScope" aria-label="Où chercher les meilleurs spots"></select>
       <div class="tabs" role="tablist">
         <button class="tab on" data-when="today" role="tab">Aujourd'hui</button>
         <button class="tab" data-when="tomorrow" role="tab">Demain</button>
@@ -212,7 +216,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
       <div class="tabs" id="mapLayer">
         <button class="tab on" data-layer="wind">Vent</button>
         <button class="tab" data-layer="gust">Rafales</button>
-        <button class="tab" data-layer="waves">Houle</button>
+        <button class="tab" data-layer="waves">Vagues</button>
+        <button class="tab" data-layer="swell1">Houle</button>
+        <button class="tab" data-layer="swell2">Houle 2</button>
       </div>
       <div class="tabs" id="mapArea">
         <button class="tab on" data-area="46.4,-1.5,5">France</button>
@@ -223,7 +229,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
       </div>
     </div>
     <div class="map-frame"><iframe id="mapFrame" title="Carte Windy" loading="lazy" allowfullscreen></iframe></div>
-    <div class="small muted">Carte <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a> : modèle AROME (Météo-France) pour le vent et les rafales, ECMWF pour la houle. Le curseur en bas fait défiler les heures.</div>
+    <div class="small muted">Carte <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a> : modèle AROME (Météo-France) pour le vent et les rafales, ECMWF pour les vagues et la houle.
+      Les traits animés suivent la direction ; touche la mer pour lire hauteur, <b>période</b> et direction. « Houle 2 » est la houle secondaire. Le curseur en bas fait défiler les heures.</div>
   </section>
 
   <section id="towns" aria-label="Spots"></section>

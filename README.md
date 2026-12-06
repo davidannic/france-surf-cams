@@ -17,14 +17,14 @@ En ligne : https://france-surf-cams.pages.dev, protégé par mot de passe. En lo
 
 ### La page
 
-- **Meilleurs spots** (en haut) : les 6 spots de surf les mieux notés aujourd'hui, demain ou ce week-end, avec l'heure du meilleur créneau en journée. Cliquer sur un spot y amène.
+- **Meilleurs spots** (en haut) : les 6 spots de surf les mieux notés aujourd'hui, demain ou ce week-end, avec l'heure du meilleur créneau en journée. Cliquer sur un spot y amène. Le menu à côté du titre limite le classement à **un département** ou à un **rayon autour de ta position** (30, 50, 100 ou 200 km, le navigateur demande l'autorisation ; la position n'est ni enregistrée ni envoyée). Le choix est mémorisé.
 - **Météo du jour** à côté du nom de chaque ville (symbole, température de l'air mini / maxi), et pour chaque jour dans la frise.
 - **Un bloc par ville** : sous le nom, une frise sur 7 jours (6h, 9h, 12h, 15h, 18h) avec la note sur 5, la houle (hauteur, période, direction), le vent, les rafales et la marée (courbe, heures de pleine et basse mer, coefficient). Les heures de nuit sont assombries, les heures passées estompées.
 - **Couleur du vent** selon sa direction par rapport à la plage : vert = glassy (moins de 5 km/h) ou offshore, vert clair = side-off, jaune = side-shore, orange = side-on, rouge = onshore. Plus le chiffre est gras, plus le vent est fort (paliers à 10, 20 et 30 km/h).
 - Sous la frise : les caméras vidéo (LIVE d'abord, puis REPLAY), les **photos panoramiques** dans un menu déroulant, et la liste des caméras **en maintenance ou sans lecteur**.
 - Sous les caméras, des liens vers la page **surf-forecast** du spot et la recherche **Surfline**, pour comparer avec leurs notes.
 - **Zones** : les pastilles en haut. La dernière zone choisie est mémorisée.
-- **🗺 Cartes vent** (deuxième pastille) : carte animée [Windy](https://www.windy.com/) du vent, des rafales (modèle AROME de Météo-France) ou de la houle, centrée sur la France ou une côte.
+- **🗺 Cartes vent** (deuxième pastille) : carte animée [Windy](https://www.windy.com/) du vent, des rafales (modèle AROME de Météo-France), des vagues, de la houle primaire ou secondaire (« Houle 2 », modèle ECMWF), centrée sur la France ou une côte. Les traits animés montrent la direction ; toucher la mer affiche hauteur, période et direction (Windy n'a pas de carte de la période seule).
 - **Recherche** : tape un spot (« hossegor », « lacanau »…), les accents sont ignorés.
 - **★** : ajoute la ville aux favoris (pastille « ★ Favoris »).
 - **Lancer les vidéos** : lance toutes les vidéos de la zone affichée.
@@ -71,6 +71,7 @@ Le script refuse d'écraser `cams.js` s'il trouve beaucoup moins de caméras que
 - **Retirer** une ville entière : `DROP_TOWNS` ; une seule caméra : `DROP_VIEWS` (« Ville|Vue »).
 - **Orientation d'une plage** (direction vers le large, en degrés : 270 = ouest) : `FACING`. Sans valeur, celle de la zone (`ZONE_FACING`) s'applique. C'est elle qui décide si le vent est offshore ou onshore.
 - **Position d'une ville** (là où sont pris le vent et la houle) : `COORD_OVERRIDES`. Sinon le script cherche la ville avec le géocodage Open-Meteo.
+- **Département** d'une ville : cherché sur geo.api.gouv.fr, ou fixé dans `DEP_OVERRIDES`. Pour appliquer un changement de `FACING`, `COORD_OVERRIDES`, `DEP_OVERRIDES` ou `NOT_SURF` sans relire tous les sites de caméras : `node scripts/update-cams.mjs --towns-only`.
 - Une ville sur un lac, un étang ou un estuaire, à ne pas classer parmi les meilleurs spots : `NOT_SURF`.
 
 L'icône se régénère avec `node scripts/make-icons.mjs`.
