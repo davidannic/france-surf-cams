@@ -15,6 +15,7 @@ En ligne : https://france-surf-cams.pages.dev, réservé aux abonnés (connexion
 - **Ajouter ou retirer un abonné** : Zero Trust → Access controls → Policies → « Cloudflare Pages Preview URLs » (la politique de l'application, malgré son nom) → Configure → Include → Emails. Pour couper tout de suite l'accès d'une personne retirée : Team & Resources → Users → la personne → *Revoke session*.
 - Le réglage se fait dans Zero Trust, pas dans ce dépôt : il n'y a plus de mot de passe dans le code.
 - Le lien « Se déconnecter » en bas de page ferme la session Access sur l'appareil.
+- **Mode clair / sombre** : bouton soleil/lune en haut de page. Sans choix, la page suit le réglage du téléphone.
 - **2 appareils par abonné** : `functions/_middleware.js` donne un identifiant à chaque navigateur et garde, par email, les appareils dans l'espace KV `DEVICES`. Un 3ᵉ appareil remplace celui utilisé le moins récemment ; l'appareil remplacé voit « Appareil déconnecté » au plus tard 5 minutes après (vidéos coupées). Réglages du projet Pages : liaison KV `DEVICES`, variable `ADMIN_EMAILS` (tes emails, non limités) et, si besoin, `MAX_DEVICES`. Sans liaison KV, la limite est désactivée.
 - **Page d'administration** : `/__admin` (réservée aux `ADMIN_EMAILS`) liste les appareils et la référence de chaque abonné, avec des boutons pour retirer un appareil ou tout remettre à zéro.
 

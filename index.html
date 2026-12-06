@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1114">
+<script>
+// Light or dark before the first paint: the saved choice, else the phone's setting.
+(function () {
+  var t = null;
+  try { t = JSON.parse(localStorage.getItem("fsc_theme")); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#f2f6f6" : "#0a1114";
+})();
+</script>
 <title>France Surf Cams</title>
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -24,7 +34,18 @@
   /* wind strength: greens while light, orange when fresh, red when strong */
   --ws-calm:#3ddc84; --ws-light:#a3e46b; --ws-fresh:#f2994a; --ws-strong:#f2645a;
   --tide:#5fb4c9; --tide-fill:rgba(95,180,201,.16); --night:#071013;
+  --header:rgba(10,17,20,.92);
   --col:46px;
+  color-scheme:dark;
+}
+/* "Écume": the same sea green on foam white */
+:root[data-theme="light"]{
+  --bg:#f2f6f6; --panel:#ffffff; --card:#ffffff; --line:#dbe5e7; --line-2:#c5d4d7;
+  --text:#0c1c21; --muted:#56707c; --accent:#0d8f84; --accent-ink:#ffffff; --accent-soft:rgba(13,143,132,.16);
+  --live:#d9443a; --fav:#b98d12; --gold:#a97a06;
+  --tide:#2a86a0; --tide-fill:rgba(42,134,160,.14); --night:#e4ecee;
+  --header:rgba(242,246,246,.92);
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -37,7 +58,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 
 /* ── header ── */
-header{position:sticky;top:0;z-index:10;background:rgba(10,17,20,.92);backdrop-filter:blur(8px);
+header{position:sticky;top:0;z-index:10;background:var(--header);backdrop-filter:blur(8px);
   border-bottom:1px solid var(--line);
   padding:max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left))}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -127,7 +148,13 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .tl .dayh{justify-content:flex-start;align-items:flex-start;padding:4px 6px;border-left:1px solid var(--line-2);font-size:11px;color:var(--muted);gap:1px}
 .tl .dayh b{color:var(--text);font-size:12px}
 .tl .dayh .tides{white-space:nowrap}
-.tl .r{font-weight:700;border-radius:6px;margin:2px;width:calc(100% - 4px);height:22px;justify-content:center;color:#04201c}
+/* rating: grey (0) to gold (5), --k = rating / 5 set by the page */
+.tl .r{font-weight:700;border-radius:6px;margin:2px;width:calc(100% - 4px);height:22px;justify-content:center;
+  color:var(--text);background:hsl(44 calc(var(--k,0) * 88%) calc(30% + var(--k,0) * 28%))}
+[data-theme="light"] .tl .r{background:hsl(44 calc(var(--k,0) * 88%) calc(90% - var(--k,0) * 32%))}
+.tl .r.hi{color:#1d1604}
+.theme{width:38px;padding:0;display:inline-grid;place-items:center}
+.theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tl .wv b{font-size:13px}
 .tl .arr{display:inline-block;font-size:11px;line-height:1}
 .tl .wind{border-radius:6px;margin:2px;width:calc(100% - 4px);height:30px;color:#04201c}
@@ -200,6 +227,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
       <input id="q" type="search" placeholder="Chercher un spot…" autocomplete="off" aria-label="Chercher un spot">
       <button class="btn primary" id="playVisible" title="Lancer toutes les vidéos affichées"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Lancer les vidéos</button>
       <button class="btn" id="autoBtn" title="Lancer automatiquement les vidéos à l'écran">Auto off</button>
+      <button class="btn theme" id="themeBtn"></button>
     </div>
   </div>
   <nav id="nav" aria-label="Zones"></nav>
