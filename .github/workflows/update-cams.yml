@@ -16,16 +16,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Regenerate cams.js
+      - name: Regenerate the camera list
         run: node scripts/update-cams.mjs
       - name: Commit if the list changed
         run: |
-          if git diff --quiet cams.js; then
+          if git diff --quiet functions/_lib/cams.js; then
             echo "No change."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add cams.js
+          git add functions/_lib/cams.js
           git commit -m "Update camera list"
           git push

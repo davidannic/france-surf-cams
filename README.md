@@ -6,7 +6,7 @@ Sources : [Viewsurf](https://www.viewsurf.com/univers/surf) (rubriques surf et p
 
 ## Utilisation
 
-En ligne : https://france-surf-cams.pages.dev, réservé aux abonnés (connexion Cloudflare Access). En local : double-clic sur `index.html` (pas de connexion en local).
+En ligne : https://france-surf-cams.pages.dev, réservé aux abonnés (connexion Cloudflare Access). En local, la page a besoin des fonctions du serveur (`/api/…`) : `npx wrangler pages dev .` (sans Cloudflare Access ni limite d'appareils).
 
 ### Hébergement
 
@@ -16,7 +16,19 @@ En ligne : https://france-surf-cams.pages.dev, réservé aux abonnés (connexion
 - Le réglage se fait dans Zero Trust, pas dans ce dépôt : il n'y a plus de mot de passe dans le code.
 - Le lien « Se déconnecter » en bas de page ferme la session Access sur l'appareil.
 - **2 appareils par abonné** : `functions/_middleware.js` donne un identifiant à chaque navigateur et garde, par email, les appareils dans l'espace KV `DEVICES`. Un 3ᵉ appareil remplace celui utilisé le moins récemment ; l'appareil remplacé voit « Appareil déconnecté » au plus tard 5 minutes après (vidéos coupées). Réglages du projet Pages : liaison KV `DEVICES`, variable `ADMIN_EMAILS` (tes emails, non limités) et, si besoin, `MAX_DEVICES`. Sans liaison KV, la limite est désactivée.
-- **Page d'administration** : `/__admin` (réservée aux `ADMIN_EMAILS`) liste les appareils de chaque abonné, avec des boutons pour en retirer un ou tout remettre à zéro.
+- **Page d'administration** : `/__admin` (réservée aux `ADMIN_EMAILS`) liste les appareils et la référence de chaque abonné, avec des boutons pour retirer un appareil ou tout remettre à zéro.
+
+### Protection contre la copie
+
+Le navigateur d'un abonné ne reçoit que l'affichage. Le reste ne sort pas du serveur (Pages Functions) :
+
+- **liste des spots et caméras** : `functions/_lib/cams.js`, envoyée à la page par `/api/data`, sans l'orientation des plages ;
+- **prévisions et notes** : `functions/_lib/conditions.js` et `functions/_lib/surf.js` (règles de la note), servies par `/api/conditions` en 8 parties. Chaque partie est rechargée chez Open-Meteo au plus toutes les 3 h et gardée dans l'espace KV `DEVICES` ; si Open-Meteo ne répond pas, la dernière prévision est servie ;
+- **fichiers du dépôt** (`scripts/`, `README.md`, `.github/`) : bloqués par `functions/_middleware.js` (adresses listées dans `_routes.json`).
+
+**Marquage par abonné** (`functions/_lib/mark.js`) : chaque abonné a une référence de 8 caractères tirée de son email. Elle est affichée en bas de page, placée dans une balise `<meta>` et cachée dans les coordonnées des villes envoyées à la page (deux chiffres en plus, environ un mètre). Si une copie du site circule, colle un extrait (données, code ou texte) dans **Identifier une copie** sur `/__admin` : la page retrouve l'abonné d'où elle vient.
+
+Limite : un abonné peut toujours enregistrer ce que son navigateur affiche (vidéos, notes du moment). Ce qu'il ne peut pas emporter, c'est la façon de calculer les notes et de mettre la liste à jour.
 
 ### La page
 
@@ -39,12 +51,12 @@ Badges : **LIVE** = direct, **REPLAY** = dernière séquence enregistrée.
 
 ### Prévisions et note
 
-Données [Open-Meteo](https://open-meteo.com/) (licence CC BY 4.0, gratuites, sans clé), chargées par le navigateur et gardées 3 h sur l'appareil (bouton « Actualiser » pour forcer) :
+Données [Open-Meteo](https://open-meteo.com/) (licence CC BY 4.0, gratuites, sans clé), chargées par le serveur du site (au plus toutes les 3 h) et gardées 1 h sur l'appareil (bouton « Actualiser » pour forcer, au plus toutes les 30 min côté serveur) :
 
 - houle et marée : modèle marin Open-Meteo ;
 - vent, rafales, température et ciel : modèle Météo-France (AROME/ARPEGE) sur les 4 premiers jours, puis le modèle par défaut d'Open-Meteo (ECMWF, DWD…) au-delà.
 
-La **note sur 5** part de la hauteur de houle (idéal 1,5 à 2,5 m) corrigée par la période (moins de 7 s = mer du vent, 12 s et plus = bonne houle), puis par le vent : sans effet sous 5 km/h, onshore pénalisant dès 10 km/h et très pénalisant au-delà de 18 km/h, offshore bon jusqu'à 25 km/h puis trop fort au-delà de 35 km/h. Réglages dans `lib/surf.js`.
+La **note sur 5** part de la hauteur de houle (idéal 1,5 à 2,5 m) corrigée par la période (moins de 7 s = mer du vent, 12 s et plus = bonne houle), puis par le vent : sans effet sous 5 km/h, onshore pénalisant dès 10 km/h et très pénalisant au-delà de 18 km/h, offshore bon jusqu'à 25 km/h puis trop fort au-delà de 35 km/h. Réglages dans `functions/_lib/surf.js` (côté serveur).
 
 Le **coefficient de marée** est calculé à Brest (amplitude × 100 / 6,1 m), corrigé de +4,1 % pour coller aux coefficients officiels du SHOM (écart d'environ 1 point). Il est masqué en Méditerranée et à La Réunion. Les **heures de marée** viennent d'un modèle global : compter ±1 h, ne pas s'en servir pour la navigation.
 
@@ -57,7 +69,7 @@ Le site s'ouvre alors en plein écran avec sa propre icône.
 
 ## Mise à jour de la liste des caméras
 
-En ligne, une action GitHub (`.github/workflows/update-cams.yml`) régénère `cams.js` chaque lundi et publie le changement s'il y en a un. On peut aussi la lancer à la main depuis l'onglet **Actions** du dépôt.
+En ligne, une action GitHub (`.github/workflows/update-cams.yml`) régénère `functions/_lib/cams.js` chaque lundi et publie le changement s'il y en a un. On peut aussi la lancer à la main depuis l'onglet **Actions** du dépôt.
 
 En local (Node 18 ou plus) :
 
@@ -65,7 +77,7 @@ En local (Node 18 ou plus) :
 node scripts/update-cams.mjs
 ```
 
-Le script refuse d'écraser `cams.js` s'il trouve beaucoup moins de caméras que la fois précédente (site indisponible, par exemple).
+Le script refuse d'écraser `functions/_lib/cams.js` s'il trouve beaucoup moins de caméras que la fois précédente (site indisponible, par exemple).
 
 - Une nouvelle ville d'Aquitaine que le script ne sait pas classer : l'ajouter dans `AQUITAINE_TOWNS`.
 - Une caméra hors littoral à écarter : l'ajouter dans `EXCLUDE`.

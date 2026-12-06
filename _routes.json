@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/", "/index.html", "/__session", "/__admin"],
+  "include": ["/", "/index.html", "/__session", "/__admin", "/api/*", "/scripts/*", "/.github/*", "/.gitignore", "/.gitattributes", "/README.md", "/_routes.json"],
   "exclude": []
 }
