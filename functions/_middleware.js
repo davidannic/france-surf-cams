@@ -19,8 +19,9 @@ const COOKIE = "fsc_dev";
 const COOKIE_AGE = 400 * 24 * 3600;     // the longest browsers keep a cookie
 const TOUCH_MS = 3600 * 1000;           // refresh "last seen" at most once an hour (KV writes are limited)
 const DAY = 24 * 3600 * 1000;
-// Repository files that Pages would otherwise serve (they must also be listed in _routes.json).
-const PRIVATE = /^\/(scripts\/|\.github\/|\.git|README\.md$|_routes\.json$)/i;
+// Repository files that Pages would otherwise serve (they must also be listed in _routes.json), and
+// cams.js, which older deployments served and Cloudflare keeps answering for a while after its removal.
+const PRIVATE = /^\/(scripts\/|\.github\/|\.git|README\.md$|_routes\.json$|cams\.js$)/i;
 
 export async function onRequest(context) {
   const { request, env, next } = context;
