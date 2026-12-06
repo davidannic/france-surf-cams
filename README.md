@@ -6,14 +6,15 @@ Sources : [Viewsurf](https://www.viewsurf.com/univers/surf) (rubriques surf et p
 
 ## Utilisation
 
-En ligne : https://france-surf-cams.pages.dev, protégé par mot de passe. En local : double-clic sur `index.html` (pas de mot de passe en local).
+En ligne : https://france-surf-cams.pages.dev, réservé aux abonnés (connexion Cloudflare Access). En local : double-clic sur `index.html` (pas de connexion en local).
 
 ### Hébergement
 
 - **Cloudflare Pages**, relié à ce dépôt GitHub (privé) : chaque push sur `main` republie le site. Réglages : aucune commande de build, dossier de sortie `/`.
-- **Mot de passe** : `functions/_middleware.js` bloque tout le site tant qu'on n'a pas saisi le mot de passe, puis garde la connexion 30 jours (cookie). Le mot de passe est le secret `SITE_PASSWORD` du projet Pages : Settings → Variables and Secrets. Sans ce secret, le site affiche « mot de passe non configuré ».
-- **Changer le mot de passe** (par exemple pour retirer l'accès à quelqu'un) : modifie `SITE_PASSWORD`, puis Deployments → dernier déploiement → *Retry deployment*. Tout le monde est déconnecté et doit saisir le nouveau.
-- Le lien « Se déconnecter » en bas de page supprime la connexion sur l'appareil.
+- **Accès** : Cloudflare Access (Zero Trust, offre gratuite jusqu'à 50 personnes) protège `france-surf-cams.pages.dev` et les versions de test `*.france-surf-cams.pages.dev`. Chaque abonné se connecte avec son email et reçoit un code à usage unique ; la connexion dure 1 mois.
+- **Ajouter ou retirer un abonné** : Zero Trust → Access controls → Policies → « Cloudflare Pages Preview URLs » (la politique de l'application, malgré son nom) → Configure → Include → Emails. Pour couper tout de suite l'accès d'une personne retirée : Team & Resources → Users → la personne → *Revoke session*.
+- Le réglage se fait dans Zero Trust, pas dans ce dépôt : il n'y a plus de mot de passe dans le code.
+- Le lien « Se déconnecter » en bas de page ferme la session Access sur l'appareil.
 
 ### La page
 
