@@ -20,7 +20,9 @@
   --live:#f2645a; --fav:#e5c75a;
   --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
   /* wind: sea green = glassy/offshore, coral = onshore */
-  --w-glassy:#5eead4; --w-offshore:#2dd4bf; --w-cross-off:#7dd87a; --w-cross:#e5c75a; --w-cross-on:#f2994a; --w-onshore:#f2645a;
+  --gold:#f0c24b;
+  /* wind strength: greens while light, orange when fresh, red when strong */
+  --ws-calm:#3ddc84; --ws-light:#a3e46b; --ws-fresh:#f2994a; --ws-strong:#f2645a;
   --tide:#5fb4c9; --tide-fill:rgba(95,180,201,.16); --night:#071013;
   --col:46px;
 }
@@ -55,8 +57,9 @@ header{position:sticky;top:0;z-index:10;background:rgba(10,17,20,.92);backdrop-f
 .btn.primary:hover{filter:brightness(1.08)}
 .btn.primary svg{width:14px;height:14px;fill:currentColor}
 .btn:disabled{opacity:.4;cursor:default;box-shadow:none}
-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:thin}
-.pill{flex:none;background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;cursor:pointer}
+nav{display:flex;gap:3px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.pill{flex:none;background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:3px 8px;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .pill:hover{border-color:var(--accent)}
 .pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .pill small{opacity:.65;margin-left:4px}
@@ -87,7 +90,7 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .spot:hover{border-color:var(--accent)}
 .spot .rank{grid-row:span 2;font-size:20px;font-weight:700;color:var(--muted);width:22px;text-align:center}
 .spot .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.spot .sc{font-weight:700;color:var(--accent)}
+.spot .sc{font-weight:700;color:var(--gold)}
 .spot .dt{grid-column:2 / 4;font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wchip{display:inline-block;border-radius:4px;padding:0 5px;color:#04201c;font-family:var(--mono);font-size:11px}
 #bestScope{background:var(--card);border:1px solid var(--line-2);border-radius:999px;padding:5px 10px;max-width:100%;cursor:pointer}
@@ -102,7 +105,7 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .town-head h2{margin-right:auto;min-width:0}
 .town-head .zone{color:var(--muted);font-size:12px;font-weight:400;margin-left:6px}
 .today{font-size:12px;color:var(--muted);white-space:nowrap}
-.today b{color:var(--accent);font-size:14px}
+.today b{color:var(--gold);font-size:14px}
 .today .wx{margin-right:10px;color:var(--text);font-size:13px}
 .wx{white-space:nowrap}
 .tl .dayline{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
@@ -130,8 +133,7 @@ h2{margin:0;font-size:18px;text-wrap:balance}
 .tl .wind{border-radius:6px;margin:2px;width:calc(100% - 4px);height:30px;color:#04201c}
 .tl .gust{font-size:10px;color:var(--muted)}
 .tl svg{display:block}
-.w-glassy{background:var(--w-glassy)} .w-offshore{background:var(--w-offshore)} .w-cross-off{background:var(--w-cross-off)}
-.w-cross{background:var(--w-cross)} .w-cross-on{background:var(--w-cross-on)} .w-onshore{background:var(--w-onshore)}
+.ws-calm{background:var(--ws-calm)} .ws-light{background:var(--ws-light)} .ws-fresh{background:var(--ws-fresh)} .ws-strong{background:var(--ws-strong)}
 .tl-msg{padding:12px 14px;color:var(--muted);font-size:12px}
 
 /* cams */
@@ -164,13 +166,16 @@ summary{cursor:pointer;padding:8px 12px;font-size:13px;list-style-position:insid
 details ul{margin:0;padding:0 12px 10px 30px;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .maint{font-size:12px;color:var(--muted);padding:0 2px}
 .links{font-size:12px;color:var(--muted);padding:0 2px;display:flex;gap:4px 12px;flex-wrap:wrap}
-.maint b{color:var(--w-cross-on);font-weight:600}
+.maint b{color:var(--ws-fresh);font-weight:600}
 
 #maintAll{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 #maintAll h2{font-size:15px;margin-bottom:8px}
 #maintAll ul{margin:0;padding-left:18px;columns:2 260px;font-size:13px}
 #maintAll li{break-inside:avoid;margin-bottom:4px}
 
+.evicted{position:fixed;inset:0;z-index:50;background:rgba(5,10,12,.86);display:grid;place-items:center;padding:20px}
+.evicted-box{max-width:400px;background:var(--panel);border:1px solid var(--line-2);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.evicted-box p{margin:0;color:var(--muted)}.evicted-box b{color:var(--text)}
 #empty{color:var(--muted);text-align:center;padding:32px 16px}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(28px, env(safe-area-inset-bottom));line-height:1.6}
 
@@ -244,6 +249,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
     <ul id="maintList"></ul>
   </section>
 </main>
+
+<div id="evicted" class="evicted" hidden role="alertdialog" aria-labelledby="evictedTitle" aria-describedby="evictedText">
+  <div class="evicted-box">
+    <h2 id="evictedTitle">Appareil déconnecté</h2>
+    <p id="evictedText">Ton compte est utilisé sur d'autres appareils : un abonnement permet <b id="evictedMax">2</b> appareils à la fois.
+      Les vidéos sont coupées ici. Reprendre sur cet appareil déconnectera celui que tu as utilisé le moins récemment.</p>
+    <button class="btn primary" id="evictedBtn">Reprendre ici</button>
+  </div>
+</div>
 
 <footer>
   Vidéos : <a href="https://www.viewsurf.com/univers/surf" target="_blank" rel="noopener noreferrer">Viewsurf</a>

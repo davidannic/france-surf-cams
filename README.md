@@ -15,13 +15,16 @@ En ligne : https://france-surf-cams.pages.dev, réservé aux abonnés (connexion
 - **Ajouter ou retirer un abonné** : Zero Trust → Access controls → Policies → « Cloudflare Pages Preview URLs » (la politique de l'application, malgré son nom) → Configure → Include → Emails. Pour couper tout de suite l'accès d'une personne retirée : Team & Resources → Users → la personne → *Revoke session*.
 - Le réglage se fait dans Zero Trust, pas dans ce dépôt : il n'y a plus de mot de passe dans le code.
 - Le lien « Se déconnecter » en bas de page ferme la session Access sur l'appareil.
+- **2 appareils par abonné** : `functions/_middleware.js` donne un identifiant à chaque navigateur et garde, par email, les appareils dans l'espace KV `DEVICES`. Un 3ᵉ appareil remplace celui utilisé le moins récemment ; l'appareil remplacé voit « Appareil déconnecté » au plus tard 5 minutes après (vidéos coupées). Réglages du projet Pages : liaison KV `DEVICES`, variable `ADMIN_EMAILS` (tes emails, non limités) et, si besoin, `MAX_DEVICES`. Sans liaison KV, la limite est désactivée.
+- **Page d'administration** : `/__admin` (réservée aux `ADMIN_EMAILS`) liste les appareils de chaque abonné, avec des boutons pour en retirer un ou tout remettre à zéro.
 
 ### La page
 
 - **Meilleurs spots** (en haut) : les 6 spots de surf les mieux notés aujourd'hui, demain ou ce week-end, avec l'heure du meilleur créneau en journée. Cliquer sur un spot y amène. Le menu à côté du titre limite le classement à **un département** ou à un **rayon autour de ta position** (30, 50, 100 ou 200 km, le navigateur demande l'autorisation ; la position n'est ni enregistrée ni envoyée). Le choix est mémorisé.
 - **Météo du jour** à côté du nom de chaque ville (symbole, température de l'air mini / maxi), et pour chaque jour dans la frise.
 - **Un bloc par ville** : sous le nom, une frise sur 7 jours (6h, 9h, 12h, 15h, 18h) avec la note sur 5, la houle (hauteur, période, direction), le vent, les rafales et la marée (courbe, heures de pleine et basse mer, coefficient). Les heures de nuit sont assombries, les heures passées estompées.
-- **Couleur du vent** selon sa direction par rapport à la plage : vert = glassy (moins de 5 km/h) ou offshore, vert clair = side-off, jaune = side-shore, orange = side-on, rouge = onshore. Plus le chiffre est gras, plus le vent est fort (paliers à 10, 20 et 30 km/h).
+- **Couleur de la note** : du gris (0, flat) à l'or (5).
+- **Couleur du vent** selon sa force : vert vif sous 10 km/h, vert clair de 10 à 18, orange de 18 à 28, rouge au-delà. La flèche donne sa direction, le survol (ou l'étiquette dans les meilleurs spots) dit s'il est offshore, side-shore ou onshore ; la direction compte aussi dans la note. Plus le chiffre est gras, plus le vent est fort.
 - Sous la frise : les caméras vidéo (LIVE d'abord, puis REPLAY), les **photos panoramiques** dans un menu déroulant, et la liste des caméras **en maintenance ou sans lecteur**.
 - Sous les caméras, des liens vers la page **surf-forecast** du spot et la recherche **Surfline**, pour comparer avec leurs notes.
 - **Zones** : les pastilles en haut. La dernière zone choisie est mémorisée.

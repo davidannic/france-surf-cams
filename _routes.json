@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/", "/index.html", "/__session", "/__admin"],
+  "exclude": []
+}
