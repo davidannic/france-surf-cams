@@ -93,6 +93,39 @@ nav::-webkit-scrollbar{display:none}
 .map-frame{width:100%;height:min(72vh,680px);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:#000}
 .map-frame iframe{width:100%;height:100%;border:0;display:block}
 
+/* ── map of the spots (lib/spotmap.js) ── */
+#spots{display:flex;flex-direction:column;gap:10px}
+#spotMap{width:100%;height:min(72vh,680px);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:#283a41;
+  isolation:isolate;font:inherit}
+[data-theme="light"] #spotMap{background:#aad3df}   /* the sea, so that tile seams do not show */
+/* the same background, turned dark */
+:root:not([data-theme="light"]) #spotMap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
+.pin-box{display:grid;place-items:center}
+.pin{position:relative;display:grid;place-items:center}
+/* same grey to gold scale as the timeline */
+.pin i{box-sizing:border-box;width:14px;height:14px;border-radius:99px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6);
+  display:grid;place-items:center;font:700 0/1 var(--mono);color:#fff;background:hsl(44 calc(var(--k,0) * 90%) calc(38% + var(--k,0) * 18%))}
+.pin.hi i{color:#1d1604}
+.pin.none i{background:#5f7883;width:11px;height:11px}
+.z-mid .pin i{width:28px;height:28px;font-size:11px}
+.z-mid .pin.none i{width:14px;height:14px}
+.pin b{display:none;position:absolute;top:calc(100% + 2px);white-space:nowrap;font-size:12px;font-weight:600;line-height:1.3;color:var(--text);
+  background:var(--header);border-radius:5px;padding:0 5px}
+.pin.west b{top:auto;right:calc(100% + 4px)}
+.z-near .pin b,.z-west .pin.west b{display:block}
+#spotMap .leaflet-popup-content-wrapper,#spotMap .leaflet-popup-tip{background:var(--panel);color:var(--text)}
+#spotMap .leaflet-popup-content{margin:14px 16px;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#spotMap .leaflet-popup-close-button{width:32px;height:32px;line-height:30px;color:var(--muted)}
+#spotMap .leaflet-bar a{background:var(--panel);color:var(--text);border-color:var(--line-2)}
+#spotMap .leaflet-control-attribution{background:var(--header);color:var(--muted)}
+#spotMap .leaflet-control-attribution a{color:var(--accent)}
+.pop{display:flex;flex-direction:column;gap:6px}
+.pop-nm{font-size:16px;padding-right:18px}
+.pop-line{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;font-size:12px}
+.pop-sc{color:var(--gold);font-size:14px}
+.pop .btn{margin-top:4px}
+#spotMsg:empty{display:none}
+
 main{padding:16px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));display:flex;flex-direction:column;gap:20px}
 h2{margin:0;font-size:18px;text-wrap:balance}
 .muted{color:var(--muted)}
@@ -207,6 +240,9 @@ details ul{margin:0;padding:0 12px 10px 30px;display:flex;flex-direction:column;
 footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(28px, env(safe-area-inset-bottom));line-height:1.6}
 
 @media (max-width:640px){
+  #spotArea{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;max-width:100vw}
+  #spotArea .tab{flex:none}
+  #spotMap{height:max(380px, calc(100dvh - 330px))}
   .actions{flex-basis:100%;flex-wrap:wrap}
   #q{max-width:none;flex-basis:100%}
   .actions .btn{flex:1}
@@ -270,6 +306,29 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
       Les traits animés suivent la direction ; touche la mer pour lire hauteur, <b>période</b> et direction. « Houle 2 » est la houle secondaire. Le curseur en bas fait défiler les heures.</div>
   </section>
 
+  <section id="spots" hidden aria-label="Carte des spots">
+    <div class="map-bar">
+      <div class="tabs">
+        <button class="tab on" data-when="today">Aujourd'hui</button>
+        <button class="tab" data-when="tomorrow">Demain</button>
+        <button class="tab" data-when="weekend">Ce week-end</button>
+      </div>
+      <div class="tabs" id="spotArea">
+        <button class="tab" data-area="fr">France</button>
+        <button class="tab" data-area="ouest">Sud-Ouest</button>
+        <button class="tab" data-area="bretagne">Bretagne-Vendée</button>
+        <button class="tab" data-area="manche">Manche</button>
+        <button class="tab" data-area="med">Méditerranée</button>
+        <button class="tab" data-area="reunion">La Réunion</button>
+        <button class="tab" data-area="me">Autour de moi</button>
+      </div>
+    </div>
+    <div id="spotMsg" class="small muted" role="status"></div>
+    <div id="spotMap"></div>
+    <div class="small muted">Touche un spot pour voir ses conditions. La couleur va du gris (flat) à l'or (5/5) pour le jour choisi ;
+      les petits points gris sont les plages sans note de surf. Positions à environ 1 km près.</div>
+  </section>
+
   <section id="towns" aria-label="Spots"></section>
   <div id="empty" hidden>Aucun spot ici. Ajoute des favoris avec ★, ou change de zone.</div>
   <section id="maintAll" hidden aria-labelledby="maintTitle">
@@ -291,7 +350,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
   Vidéos : <a href="https://www.viewsurf.com/univers/surf" target="_blank" rel="noopener noreferrer">Viewsurf</a>
   (et <a href="https://www.gosurf.fr/" target="_blank" rel="noopener noreferrer">GoSurf</a>)
   et <a href="https://www.biarritz.fr/" target="_blank" rel="noopener noreferrer">ville de Biarritz</a>.
-  Cartes : <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy</a>.
+  Cartes : <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy</a>,
+  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>.
   Prévisions houle, vent et marée : <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
   (modèles Météo-France, ECMWF, DWD ; CC BY 4.0).<br>
   Marées calculées par un modèle océanique : heures à ±1 h, ne pas utiliser pour la navigation.
@@ -302,6 +362,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px max(
 
 <script src="lib/surf.js"></script>
 <script src="lib/conditions.js"></script>
+<script src="lib/spotmap.js"></script>
 <script src="lib/app.js"></script>
 </body>
 </html>

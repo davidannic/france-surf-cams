@@ -42,6 +42,7 @@ Limite : un abonné peut toujours enregistrer ce que son navigateur affiche (vid
 - Sous les caméras, des liens vers la page **surf-forecast** du spot et la recherche **Surfline**, pour comparer avec leurs notes.
 - **Zones** : les pastilles en haut. La dernière zone choisie est mémorisée.
 - **🗺 Cartes vent** (deuxième pastille) : carte animée [Windy](https://www.windy.com/) du vent, des rafales (modèle AROME de Météo-France), des vagues, de la houle primaire ou secondaire (« Houle 2 », modèle ECMWF), centrée sur la France ou une côte. Les traits animés montrent la direction ; toucher la mer affiche hauteur, période et direction (Windy n'a pas de carte de la période seule).
+- **📍 Spots** (troisième pastille) : carte de France de tous les spots (`lib/spotmap.js`, fond OpenStreetMap, affichage Leaflet chargé à l'ouverture de l'onglet), colorés selon leur note aujourd'hui, demain ou ce week-end. Toucher un spot affiche ses conditions et un bouton pour y aller ; des boutons cadrent une côte ou les environs de ta position.
 - **Recherche** : tape un spot (« hossegor », « lacanau »…), les accents sont ignorés.
 - **★** : ajoute la ville aux favoris (pastille « ★ Favoris »).
 - **Lancer les vidéos** : lance toutes les vidéos de la zone affichée.
